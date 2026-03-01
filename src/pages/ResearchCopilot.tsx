@@ -22,14 +22,29 @@ import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 
 export default function ResearchCopilot() {
-  const [query, setQuery] = useState('');
-  const [level, setLevel] = useState('Undergraduate');
-  const [subject, setSubject] = useState('General');
-  const [format, setFormat] = useState('Detailed Analysis');
+  const [query, setQuery] = useState(() => localStorage.getItem('research_query') || '');
+  const [level, setLevel] = useState(() => localStorage.getItem('research_level') || 'Undergraduate');
+  const [subject, setSubject] = useState(() => localStorage.getItem('research_subject') || 'General');
+  const [format, setFormat] = useState(() => localStorage.getItem('research_format') || 'Detailed Analysis');
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<ResearchResult | null>(null);
+  const [result, setResult] = useState<ResearchResult | null>(() => {
+    const saved = localStorage.getItem('research_result');
+    return saved ? JSON.parse(saved) : null;
+  });
   const [copied, setCopied] = useState<string | null>(null);
   const { token } = useAuth();
+
+  React.useEffect(() => {
+    localStorage.setItem('research_query', query);
+    localStorage.setItem('research_level', level);
+    localStorage.setItem('research_subject', subject);
+    localStorage.setItem('research_format', format);
+    if (result) {
+      localStorage.setItem('research_result', JSON.stringify(result));
+    } else {
+      localStorage.removeItem('research_result');
+    }
+  }, [query, level, subject, format, result]);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();

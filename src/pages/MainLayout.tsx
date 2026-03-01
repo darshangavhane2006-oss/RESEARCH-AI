@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { 
   Search, 
@@ -11,26 +11,40 @@ import {
   Zap,
   LayoutDashboard,
   Menu,
-  X
+  X,
+  AlertCircle,
+  HelpCircle
 } from 'lucide-react';
 import ResearchCopilot from './ResearchCopilot';
 import Dashboard from './Dashboard';
 import Analytics from './Analytics';
+import ConfusionDetector from './ConfusionDetector';
+import Support from './Support';
+import HistoryView from './History';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 
-type Page = 'dashboard' | 'copilot' | 'analytics' | 'history';
+type Page = 'dashboard' | 'copilot' | 'analytics' | 'history' | 'confusion' | 'support';
 
 export default function MainLayout() {
-  const [activePage, setActivePage] = useState<Page>('dashboard');
+  const [activePage, setActivePage] = useState<Page>(() => {
+    const saved = localStorage.getItem('activePage');
+    return (saved as Page) || 'dashboard';
+  });
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const { user, logout } = useAuth();
+
+  useEffect(() => {
+    localStorage.setItem('activePage', activePage);
+  }, [activePage]);
 
   const navItems = [
     { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
     { id: 'copilot', label: 'Research', icon: BrainCircuit },
     { id: 'analytics', label: 'Insights', icon: Zap },
+    { id: 'confusion', label: 'Confusion', icon: AlertCircle },
     { id: 'history', label: 'Archive', icon: History },
+    { id: 'support', label: 'Support', icon: HelpCircle },
   ];
 
   return (
@@ -144,28 +158,9 @@ export default function MainLayout() {
                 {activePage === 'dashboard' && <Dashboard />}
                 {activePage === 'copilot' && <ResearchCopilot />}
                 {activePage === 'analytics' && <Analytics />}
-                {activePage === 'history' && (
-                  <div className="space-y-12">
-                    <div className="flex flex-col gap-4">
-                      <h3 className="display-text text-white/10 absolute -top-10 -left-10 select-none pointer-events-none">Archive</h3>
-                      <h3 className="text-6xl font-serif font-bold tracking-tight relative z-10">Research Archive</h3>
-                      <p className="text-white/40 text-xl font-light">Your curated collection of academic insights.</p>
-                    </div>
-                    <div className="bento-card text-center py-32">
-                      <div className="w-32 h-32 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-10 border border-white/5">
-                        <History className="text-white/10" size={56} />
-                      </div>
-                      <h4 className="text-3xl font-serif font-bold mb-4">No records found</h4>
-                      <p className="text-white/20 max-w-md mx-auto text-lg font-light">Start a new research session to populate your encrypted archive.</p>
-                      <button 
-                        onClick={() => setActivePage('copilot')}
-                        className="mt-12 px-10 py-4 bg-accent text-white rounded-2xl font-bold text-sm shadow-2xl shadow-accent/40 hover:bg-accent/80 transition-all uppercase tracking-widest"
-                      >
-                        Initiate Research
-                      </button>
-                    </div>
-                  </div>
-                )}
+                {activePage === 'confusion' && <ConfusionDetector />}
+                {activePage === 'support' && <Support />}
+                {activePage === 'history' && <HistoryView onNavigate={setActivePage} />}
               </motion.div>
             </AnimatePresence>
           </div>
